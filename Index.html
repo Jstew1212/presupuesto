@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Presupuestos">
+  <meta name="theme-color" content="#0b0f14">
+  <title>Presupuestos — Soldadura</title>
+  <link rel="apple-touch-icon" id="apple-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23151c24'/%3E%3Cpath d='M110 38l-34 54h26l-12 50 42-60h-28l6-44z' fill='%23f59e0b'/%3E%3C/svg%3E">
+  <link rel="icon" id="fav-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23151c24'/%3E%3Cpath d='M110 38l-34 54h26l-12 50 42-60h-28l6-44z' fill='%23f59e0b'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #0b0f14;
+      --surface: #151c24;
+      --surface-2: #1e2733;
+      --border: #2c3847;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #f59e0b;
+      --accent-ink: #0b0f14;
+      --green: #22c55e;
+      --green-soft: rgba(34, 197, 94, 0.14);
+      --danger: #f87171;
+      --radius: 16px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      font-size: 16px;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: calc(env(safe-area-inset-top, 12px) + 12px) 16px calc(env(safe-area-inset-bottom, 20px) + 24px);
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      gap: 12px;
+    }
+
+    .title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      display: grid;
+      place-items: center;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    h1 {
+      font-size: 1.2rem;
+      margin: 0;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .subtitle {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin: 1px 0 0;
+    }
+
+    .btn-clear {
+      appearance: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--danger);
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 10px 14px;
+      border-radius: 12px;
+      min-height: 44px;
+      cursor: pointer;
+    }
+
+    .btn-clear:active {
+      transform: scale(0.97);
+    }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .res-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+
+    .res-card.is-final {
+      grid-column: 1 / -1;
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), var(--surface));
+      border-color: rgba(245, 158, 11, 0.5);
+      padding: 16px;
+    }
+
+    .res-card.is-profit {
+      background: linear-gradient(135deg, var(--green-soft), var(--surface));
+      border-color: rgba(34, 197, 94, 0.4);
+    }
+
+    .res-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+
+    .res-val {
+      font-size: 1.4rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      margin-top: 4px;
+      color: var(--text);
+    }
+
+    .res-card.is-final .res-val {
+      font-size: 2.1rem;
+      color: var(--accent);
+    }
+
+    .res-card.is-profit .res-val {
+      color: var(--green);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .field {
+      margin-bottom: 16px;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    .field-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    label {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .input-box {
+      width: 100%;
+      min-height: 50px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--text);
+      font-size: 1.05rem;
+      font-weight: 600;
+      padding: 12px 14px;
+      font-family: inherit;
+    }
+
+    .input-box:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .seg-toggle {
+      display: inline-flex;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 4px;
+    }
+
+    .seg-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .seg-btn.is-active {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .chips {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      flex: 1;
+      min-width: 60px;
+      min-height: 44px;
+      appearance: none;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .chip.is-active {
+      background: rgba(245, 158, 11, 0.18);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .preview {
+      width: 100%;
+      min-height: 150px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--text);
+      padding: 12px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      resize: none;
+      margin-bottom: 12px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      min-height: 56px;
+      appearance: none;
+      border: none;
+      border-radius: 14px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-wa {
+      width: 100%;
+      min-height: 50px;
+      margin-top: 10px;
+      border-radius: 14px;
+      background: #22c55e;
+      color: #052e16;
+      font-size: 1rem;
+      font-weight: 800;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: calc(env(safe-area-inset-bottom, 16px) + 18px);
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid var(--accent);
+      padding: 12px 18px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 100;
+      white-space: nowrap;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div class="title-wrap">
+        <div class="logo-badge" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Presupuestos</h1>
+          <p class="subtitle">Calculadora rápida ($U)</p>
+        </div>
+      </div>
+      <button type="button" id="btn-clear" class="btn-clear">Limpiar</button>
+    </header>
+
+    <section class="results-grid" aria-label="Resultados del presupuesto">
+      <div class="res-card is-final">
+        <div class="res-label">Precio final para el cliente</div>
+        <div class="res-val" id="out-final">$U 0</div>
+      </div>
+      <div class="res-card">
+        <div class="res-label">Costo total</div>
+        <div class="res-val" id="out-cost">$U 0</div>
+      </div>
+      <div class="res-card is-profit">
+        <div class="res-label">Tu ganancia limpia</div>
+        <div class="res-val" id="out-profit">$U 0</div>
+      </div>
+    </section>
+
+    <section class="card" aria-label="Datos de costos">
+      <div class="field">
+        <div class="field-head">
+          <label for="in-mat">Materiales e insumos ($U)</label>
+        </div>
+        <input id="in-mat" class="input-box" type="number" inputmode="decimal" min="0" step="any" placeholder="0" value="400">
+      </div>
+
+      <div class="field">
+        <div class="field-head">
+          <label>Mano de obra</label>
+          <div class="seg-toggle" id="unit-toggle" role="group" aria-label="Unidad de tiempo">
+            <button type="button" class="seg-btn is-active" data-unit="horas">Horas</button>
+            <button type="button" class="seg-btn" data-unit="dias">Días</button>
+          </div>
+        </div>
+        <div class="row-2">
+          <div>
+            <input id="in-qty" class="input-box" type="number" inputmode="decimal" min="0" step="any" placeholder="Horas" value="2">
+          </div>
+          <div>
+            <input id="in-rate" class="input-box" type="number" inputmode="decimal" min="0" step="any" placeholder="$U por hora" value="800">
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-head">
+          <label for="in-freight">Flete / traslado ($U)</label>
+        </div>
+        <input id="in-freight" class="input-box" type="number" inputmode="decimal" min="0" step="any" placeholder="0" value="500">
+      </div>
+
+      <div class="field">
+        <div class="field-head">
+          <label for="in-margin">Porcentaje de ganancia (%)</label>
+        </div>
+        <div class="chips" id="margin-chips">
+          <button type="button" class="chip" data-pct="10">10%</button>
+          <button type="button" class="chip is-active" data-pct="15">15%</button>
+          <button type="button" class="chip" data-pct="20">20%</button>
+          <button type="button" class="chip" data-pct="30">30%</button>
+        </div>
+        <input id="in-margin" class="input-box" type="number" inputmode="decimal" min="0" step="any" placeholder="15" value="15">
+      </div>
+    </section>
+
+    <section class="card" aria-label="Detalle para el cliente">
+      <div class="field">
+        <div class="field-head">
+          <label for="in-job">Trabajo a realizar (para el mensaje)</label>
+        </div>
+        <input id="in-job" class="input-box" type="text" placeholder="Ej: Reparación de portón" value="Trabajo de soldadura a domicilio">
+      </div>
+
+      <textarea id="wa-text" class="preview" readonly aria-label="Texto del presupuesto"></textarea>
+
+      <button type="button" id="btn-copy" class="btn-primary">Copiar presupuesto</button>
+      <a id="btn-wa" class="btn-wa" href="#" target="_blank" rel="noopener noreferrer">Enviar por WhatsApp</a>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function generateAppleIcon() {
+      try {
+        const c = document.createElement('canvas');
+        c.width = 180;
+        c.height = 180;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#151c24';
+        ctx.fillRect(0, 0, 180, 180);
+        ctx.fillStyle = '#f59e0b';
+        ctx.beginPath();
+        ctx.moveTo(108, 34);
+        ctx.lineTo(68, 94);
+        ctx.lineTo(96, 94);
+        ctx.lineTo(82, 146);
+        ctx.lineTo(126, 84);
+        ctx.lineTo(98, 84);
+        ctx.closePath();
+        ctx.fill();
+        const pngUrl = c.toDataURL('image/png');
+        document.getElementById('apple-icon').setAttribute('href', pngUrl);
+        document.getElementById('fav-icon').setAttribute('href', pngUrl);
+      } catch (e) {
+        // Mantiene el icono SVG por defecto
+      }
+    })();
+
+    const fmt = new Intl.NumberFormat('es-UY', { maximumFractionDigits: 0 });
+    const money = (n) => `$U ${fmt.format(Math.round(n))}`;
+
+    const inMat = document.getElementById('in-mat');
+    const inQty = document.getElementById('in-qty');
+    const inRate = document.getElementById('in-rate');
+    const inFreight = document.getElementById('in-freight');
+    const inMargin = document.getElementById('in-margin');
+    const inJob = document.getElementById('in-job');
+
+    const outFinal = document.getElementById('out-final');
+    const outCost = document.getElementById('out-cost');
+    const outProfit = document.getElementById('out-profit');
+    const waText = document.getElementById('wa-text');
+    const btnWa = document.getElementById('btn-wa');
+
+    let unitMode = 'horas';
+
+    function num(el) {
+      const v = parseFloat(el.value);
+      return Number.isFinite(v) && v > 0 ? v : 0;
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('is-visible');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => t.classList.remove('is-visible'), 2200);
+    }
+
+    function update() {
+      const mat = num(inMat);
+      const qty = num(inQty);
+      const rate = num(inRate);
+      const freight = num(inFreight);
+      const marginPct = num(inMargin);
+
+      const labor = qty * rate;
+      const costTotal = mat + labor + freight;
+      const profit = Math.round(costTotal * (marginPct / 100));
+      const finalPrice = costTotal + profit;
+
+      outCost.textContent = money(costTotal);
+      outProfit.textContent = money(profit);
+      outFinal.textContent = money(finalPrice);
+
+      const job = inJob.value.trim() || 'Trabajo de soldadura a domicilio';
+      const lines = [
+        'Hola, ¿cómo estás? Te paso el presupuesto:',
+        '',
+        `Trabajo: ${job}`,
+        'Incluye: materiales, mano de obra y traslado.',
+        '',
+        `Total: ${money(finalPrice)}`,
+        'Validez del presupuesto: 10 días.',
+        '',
+        'Cualquier consulta me avisás y coordinamos.'
+      ];
+      const msg = lines.join('\n');
+      waText.value = msg;
+      btnWa.href = `https://wa.me/?text=${encodeURIComponent(msg)}`;
+    }
+
+    document.querySelectorAll('#unit-toggle .seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#unit-toggle .seg-btn').forEach(b => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+        unitMode = btn.dataset.unit;
+        inQty.placeholder = unitMode === 'horas' ? 'Horas' : 'Días';
+        inRate.placeholder = unitMode === 'horas' ? '$U por hora' : '$U por día';
+        update();
+      });
+    });
+
+    const marginChips = Array.from(document.querySelectorAll('#margin-chips .chip'));
+    marginChips.forEach(chip => {
+      chip.addEventListener('click', () => {
+        marginChips.forEach(c => c.classList.remove('is-active'));
+        chip.classList.add('is-active');
+        inMargin.value = chip.dataset.pct;
+        update();
+      });
+    });
+
+    inMargin.addEventListener('input', () => {
+      marginChips.forEach(c => {
+        c.classList.toggle('is-active', c.dataset.pct === inMargin.value.trim());
+      });
+      update();
+    });
+
+    [inMat, inQty, inRate, inFreight, inJob].forEach(el => {
+      el.addEventListener('input', update);
+    });
+
+    document.getElementById('btn-copy').addEventListener('click', async () => {
+      const text = waText.value;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          waText.select();
+          document.execCommand('copy');
+        }
+        showToast('Presupuesto copiado');
+      } catch (e) {
+        waText.select();
+        document.execCommand('copy');
+        showToast('Presupuesto copiado');
+      }
+    });
+
+    document.getElementById('btn-clear').addEventListener('click', () => {
+      inMat.value = '';
+      inQty.value = '';
+      inRate.value = '';
+      inFreight.value = '';
+      inMargin.value = '';
+      inJob.value = '';
+      marginChips.forEach(c => c.classList.remove('is-active'));
+      update();
+      showToast('Campos limpios');
+    });
+
+    update();
+  </script>
+</body>
+</html>
