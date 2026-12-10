@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Presupuestos">
   <meta name="theme-color" content="#0b0f14">
-  <title>Presupuestos — Soldadura</title>
+  <title>Presupuestos — Soldadura y Herrería</title>
   <link rel="apple-touch-icon" id="apple-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23151c24'/%3E%3Cpath d='M110 38l-34 54h26l-12 50 42-60h-28l6-44z' fill='%23f59e0b'/%3E%3C/svg%3E">
   <link rel="icon" id="fav-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23151c24'/%3E%3Cpath d='M110 38l-34 54h26l-12 50 42-60h-28l6-44z' fill='%23f59e0b'/%3E%3C/svg%3E">
   <style>
@@ -45,14 +45,14 @@
     .app {
       max-width: 520px;
       margin: 0 auto;
-      padding: calc(env(safe-area-inset-top, 12px) + 12px) 16px calc(env(safe-area-inset-bottom, 20px) + 24px);
+      padding: calc(env(safe-area-inset-top, 12px) + 12px) 16px calc(env(safe-area-inset-bottom, 20px) + 28px);
     }
 
     header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       gap: 12px;
     }
 
@@ -100,15 +100,13 @@
       cursor: pointer;
     }
 
-    .btn-clear:active {
-      transform: scale(0.97);
-    }
+    .btn-clear:active { transform: scale(0.97); }
 
     .results-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .res-card {
@@ -131,7 +129,7 @@
     }
 
     .res-label {
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.05em;
@@ -155,6 +153,13 @@
       color: var(--green);
     }
 
+    .res-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -164,19 +169,29 @@
     }
 
     .field {
-      margin-bottom: 16px;
+      margin-bottom: 18px;
+      transition: opacity 0.15s ease;
     }
 
-    .field:last-child {
-      margin-bottom: 0;
+    .field:last-child { margin-bottom: 0; }
+
+    .field.is-disabled .field-body {
+      opacity: 0.35;
+      pointer-events: none;
     }
 
     .field-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
       margin-bottom: 8px;
+    }
+
+    .head-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
 
     label {
@@ -185,16 +200,23 @@
       color: var(--text);
     }
 
+    .val-pill {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
     .input-box {
       width: 100%;
-      min-height: 50px;
+      min-height: 48px;
       background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: 12px;
       color: var(--text);
       font-size: 1.05rem;
       font-weight: 600;
-      padding: 12px 14px;
+      padding: 10px 14px;
       font-family: inherit;
     }
 
@@ -203,10 +225,19 @@
       outline-offset: 1px;
     }
 
-    .row-2 {
+    .slider-row {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1fr 104px;
       gap: 10px;
+      align-items: center;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 36px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      margin: 0;
     }
 
     .seg-toggle {
@@ -223,7 +254,7 @@
       border: none;
       background: transparent;
       color: var(--muted);
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 700;
       padding: 6px 12px;
       border-radius: 7px;
@@ -235,6 +266,53 @@
       color: var(--accent-ink);
     }
 
+    /* Switch estilo iOS */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 48px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .switch-track {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .switch-track::before {
+      content: "";
+      position: absolute;
+      height: 20px;
+      width: 20px;
+      left: 3px;
+      top: 3px;
+      background: var(--muted);
+      border-radius: 50%;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .switch input:checked + .switch-track {
+      background: var(--green-soft);
+      border-color: var(--green);
+    }
+
+    .switch input:checked + .switch-track::before {
+      transform: translateX(20px);
+      background: var(--green);
+    }
+
     .chips {
       display: flex;
       gap: 8px;
@@ -244,14 +322,14 @@
 
     .chip {
       flex: 1;
-      min-width: 60px;
+      min-width: 58px;
       min-height: 44px;
       appearance: none;
       background: var(--surface-2);
       border: 1px solid var(--border);
       color: var(--text);
       border-radius: 10px;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       font-weight: 700;
       cursor: pointer;
     }
@@ -262,9 +340,15 @@
       color: var(--accent);
     }
 
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 16px 0;
+    }
+
     .preview {
       width: 100%;
-      min-height: 150px;
+      min-height: 155px;
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -279,7 +363,7 @@
 
     .btn-primary {
       width: 100%;
-      min-height: 56px;
+      min-height: 54px;
       appearance: none;
       border: none;
       border-radius: 14px;
@@ -294,9 +378,7 @@
       gap: 10px;
     }
 
-    .btn-primary:active {
-      transform: scale(0.98);
-    }
+    .btn-primary:active { transform: scale(0.98); }
 
     .btn-wa {
       width: 100%;
@@ -350,7 +432,7 @@
         </div>
         <div>
           <h1>Presupuestos</h1>
-          <p class="subtitle">Calculadora rápida ($U)</p>
+          <p class="subtitle">Soldadura, herrería y muebles ($U)</p>
         </div>
       </div>
       <button type="button" id="btn-clear" class="btn-clear">Limpiar</button>
@@ -360,6 +442,7 @@
       <div class="res-card is-final">
         <div class="res-label">Precio final para el cliente</div>
         <div class="res-val" id="out-final">$U 0</div>
+        <div class="res-sub" id="out-labor-sub">Mano de obra: $U 0</div>
       </div>
       <div class="res-card">
         <div class="res-label">Costo total</div>
@@ -371,59 +454,108 @@
       </div>
     </section>
 
-    <section class="card" aria-label="Datos de costos">
+    <section class="card" aria-label="Mano de obra">
       <div class="field">
         <div class="field-head">
-          <label for="in-mat">Materiales e insumos ($U)</label>
-        </div>
-        <input id="in-mat" class="input-box" type="number" inputmode="decimal" min="0" step="any" placeholder="0" value="400">
-      </div>
-
-      <div class="field">
-        <div class="field-head">
-          <label>Mano de obra</label>
+          <label id="lbl-qty" for="in-qty">Tiempo (Horas)</label>
           <div class="seg-toggle" id="unit-toggle" role="group" aria-label="Unidad de tiempo">
             <button type="button" class="seg-btn is-active" data-unit="horas">Horas</button>
             <button type="button" class="seg-btn" data-unit="dias">Días</button>
           </div>
         </div>
-        <div class="row-2">
-          <div>
-            <input id="in-qty" class="input-box" type="number" inputmode="decimal" min="0" step="any" placeholder="Horas" value="2">
-          </div>
-          <div>
-            <input id="in-rate" class="input-box" type="number" inputmode="decimal" min="0" step="any" placeholder="$U por hora" value="800">
-          </div>
+        <div class="slider-row">
+          <input id="rng-qty" type="range" min="0.5" max="24" step="0.5" value="2">
+          <input id="in-qty" class="input-box" type="text" inputmode="decimal" value="2" aria-label="Cantidad de horas o días">
         </div>
       </div>
 
       <div class="field">
         <div class="field-head">
-          <label for="in-freight">Flete / traslado ($U)</label>
+          <label id="lbl-rate" for="in-rate">Precio por hora ($U)</label>
+          <span class="val-pill" id="pill-rate">$U 800/h</span>
         </div>
-        <input id="in-freight" class="input-box" type="number" inputmode="decimal" min="0" step="any" placeholder="0" value="500">
-      </div>
-
-      <div class="field">
-        <div class="field-head">
-          <label for="in-margin">Porcentaje de ganancia (%)</label>
+        <div class="slider-row">
+          <input id="rng-rate" type="range" min="200" max="2000" step="10" value="800">
+          <input id="in-rate" class="input-box" type="text" inputmode="decimal" value="800" aria-label="Precio por hora o día">
         </div>
-        <div class="chips" id="margin-chips">
-          <button type="button" class="chip" data-pct="10">10%</button>
-          <button type="button" class="chip is-active" data-pct="15">15%</button>
-          <button type="button" class="chip" data-pct="20">20%</button>
-          <button type="button" class="chip" data-pct="30">30%</button>
-        </div>
-        <input id="in-margin" class="input-box" type="number" inputmode="decimal" min="0" step="any" placeholder="15" value="15">
       </div>
     </section>
 
-    <section class="card" aria-label="Detalle para el cliente">
+    <section class="card" aria-label="Costos adicionales y ganancia">
+      <div class="field" id="wrap-mat">
+        <div class="field-head">
+          <label for="in-mat">Materiales ($U)</label>
+          <label class="switch" aria-label="Incluir materiales">
+            <input type="checkbox" id="chk-mat" checked>
+            <span class="switch-track"></span>
+          </label>
+        </div>
+        <div class="field-body">
+          <input id="in-mat" class="input-box" type="text" inputmode="decimal" placeholder="Hierro, caños, madera..." value="400">
+        </div>
+      </div>
+
+      <div class="field" id="wrap-cons">
+        <div class="field-head">
+          <label for="in-cons">Consumibles ($U)</label>
+          <label class="switch" aria-label="Incluir consumibles">
+            <input type="checkbox" id="chk-cons" checked>
+            <span class="switch-track"></span>
+          </label>
+        </div>
+        <div class="field-body">
+          <input id="in-cons" class="input-box" type="text" inputmode="decimal" placeholder="Electrodos, discos, pintura..." value="200">
+        </div>
+      </div>
+
+      <div class="field" id="wrap-freight">
+        <div class="field-head">
+          <label for="in-freight">Flete / traslado ($U)</label>
+          <label class="switch" aria-label="Incluir flete">
+            <input type="checkbox" id="chk-freight" checked>
+            <span class="switch-track"></span>
+          </label>
+        </div>
+        <div class="field-body">
+          <input id="in-freight" class="input-box" type="text" inputmode="decimal" placeholder="Nafta, flete o envío" value="500">
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="field" id="wrap-margin">
+        <div class="field-head">
+          <label for="in-margin">Porcentaje de ganancia (%)</label>
+          <label class="switch" aria-label="Aplicar porcentaje de ganancia">
+            <input type="checkbox" id="chk-margin" checked>
+            <span class="switch-track"></span>
+          </label>
+        </div>
+        <div class="field-body">
+          <div class="chips" id="margin-chips">
+            <button type="button" class="chip" data-pct="10">10%</button>
+            <button type="button" class="chip is-active" data-pct="15">15%</button>
+            <button type="button" class="chip" data-pct="20">20%</button>
+            <button type="button" class="chip" data-pct="30">30%</button>
+          </div>
+          <input id="in-margin" class="input-box" type="text" inputmode="decimal" placeholder="15" value="15">
+        </div>
+      </div>
+    </section>
+
+    <section class="card" aria-label="Mensaje para WhatsApp">
       <div class="field">
         <div class="field-head">
-          <label for="in-job">Trabajo a realizar (para el mensaje)</label>
+          <label for="in-client">Cliente (opcional)</label>
         </div>
-        <input id="in-job" class="input-box" type="text" placeholder="Ej: Reparación de portón" value="Trabajo de soldadura a domicilio">
+        <input id="in-client" class="input-box" type="text" placeholder="Ej: Martín">
+      </div>
+
+      <div class="field">
+        <div class="field-head">
+          <label for="in-job">Trabajo a realizar</label>
+        </div>
+        <input id="in-job" class="input-box" type="text" placeholder="Ej: Reparación de portón / mueble" value="Trabajo de soldadura a domicilio">
       </div>
 
       <textarea id="wa-text" class="preview" readonly aria-label="Texto del presupuesto"></textarea>
@@ -458,32 +590,48 @@
         document.getElementById('apple-icon').setAttribute('href', pngUrl);
         document.getElementById('fav-icon').setAttribute('href', pngUrl);
       } catch (e) {
-        // Mantiene el icono SVG por defecto
+        // Mantiene SVG por defecto
       }
     })();
 
     const fmt = new Intl.NumberFormat('es-UY', { maximumFractionDigits: 0 });
     const money = (n) => `$U ${fmt.format(Math.round(n))}`;
 
-    const inMat = document.getElementById('in-mat');
+    // Acepta coma o punto decimal en teclado de iPhone (ej: "2,5" o "2.5")
+    function parseLocaleNum(val) {
+      if (typeof val === 'number') return Number.isFinite(val) && val > 0 ? val : 0;
+      const clean = String(val || '').trim().replace(',', '.');
+      const v = parseFloat(clean);
+      return Number.isFinite(v) && v > 0 ? v : 0;
+    }
+
+    const rngQty = document.getElementById('rng-qty');
     const inQty = document.getElementById('in-qty');
+    const rngRate = document.getElementById('rng-rate');
     const inRate = document.getElementById('in-rate');
+
+    const inMat = document.getElementById('in-mat');
+    const inCons = document.getElementById('in-cons');
     const inFreight = document.getElementById('in-freight');
     const inMargin = document.getElementById('in-margin');
+
+    const chkMat = document.getElementById('chk-mat');
+    const chkCons = document.getElementById('chk-cons');
+    const chkFreight = document.getElementById('chk-freight');
+    const chkMargin = document.getElementById('chk-margin');
+
+    const inClient = document.getElementById('in-client');
     const inJob = document.getElementById('in-job');
 
     const outFinal = document.getElementById('out-final');
     const outCost = document.getElementById('out-cost');
     const outProfit = document.getElementById('out-profit');
+    const outLaborSub = document.getElementById('out-labor-sub');
+    const pillRate = document.getElementById('pill-rate');
     const waText = document.getElementById('wa-text');
     const btnWa = document.getElementById('btn-wa');
 
     let unitMode = 'horas';
-
-    function num(el) {
-      const v = parseFloat(el.value);
-      return Number.isFinite(v) && v > 0 ? v : 0;
-    }
 
     function showToast(msg) {
       const t = document.getElementById('toast');
@@ -493,50 +641,113 @@
       showToast._timer = setTimeout(() => t.classList.remove('is-visible'), 2200);
     }
 
-    function update() {
-      const mat = num(inMat);
-      const qty = num(inQty);
-      const rate = num(inRate);
-      const freight = num(inFreight);
-      const marginPct = num(inMargin);
+    function updateTogglesUI() {
+      document.getElementById('wrap-mat').classList.toggle('is-disabled', !chkMat.checked);
+      document.getElementById('wrap-cons').classList.toggle('is-disabled', !chkCons.checked);
+      document.getElementById('wrap-freight').classList.toggle('is-disabled', !chkFreight.checked);
+      document.getElementById('wrap-margin').classList.toggle('is-disabled', !chkMargin.checked);
+    }
 
-      const labor = qty * rate;
-      const costTotal = mat + labor + freight;
-      const profit = Math.round(costTotal * (marginPct / 100));
+    function update() {
+      updateTogglesUI();
+
+      const qty = parseLocaleNum(inQty.value);
+      const rate = parseLocaleNum(inRate.value);
+      const mat = chkMat.checked ? parseLocaleNum(inMat.value) : 0;
+      const cons = chkCons.checked ? parseLocaleNum(inCons.value) : 0;
+      const freight = chkFreight.checked ? parseLocaleNum(inFreight.value) : 0;
+      const marginPct = chkMargin.checked ? parseLocaleNum(inMargin.value) : 0;
+
+      const labor = Math.round(qty * rate);
+      const costTotal = Math.round(labor + mat + cons + freight);
+      const profit = chkMargin.checked ? Math.round(costTotal * (marginPct / 100)) : 0;
       const finalPrice = costTotal + profit;
 
+      const unitSuffix = unitMode === 'horas' ? '/h' : '/día';
+      pillRate.textContent = `${money(rate)}${unitSuffix}`;
+      outLaborSub.textContent = `Mano de obra: ${money(labor)} (${qty % 1 === 0 ? qty : qty.toFixed(1).replace('.', ',')} ${unitMode === 'horas' ? 'h' : 'd'})`;
+
       outCost.textContent = money(costTotal);
-      outProfit.textContent = money(profit);
+      outProfit.textContent = chkMargin.checked ? money(profit) : 'Desactivada';
       outFinal.textContent = money(finalPrice);
 
-      const job = inJob.value.trim() || 'Trabajo de soldadura a domicilio';
+      const client = inClient.value.trim();
+      const saludo = client ? `Hola ${client}, ¿cómo estás? Te paso el presupuesto:` : 'Hola, ¿cómo estás? Te paso el presupuesto:';
+      const job = inJob.value.trim() || 'Trabajo de soldadura';
+
+      const incluidos = ['mano de obra'];
+      if (chkMat.checked && mat > 0) incluidos.push('materiales');
+      if (chkCons.checked && cons > 0) incluidos.push('consumibles');
+      if (chkFreight.checked && freight > 0) incluidos.push('traslado');
+
       const lines = [
-        'Hola, ¿cómo estás? Te paso el presupuesto:',
+        saludo,
         '',
         `Trabajo: ${job}`,
-        'Incluye: materiales, mano de obra y traslado.',
+        `Incluye: ${incluidos.join(', ')}.`,
         '',
         `Total: ${money(finalPrice)}`,
         'Validez del presupuesto: 10 días.',
         '',
         'Cualquier consulta me avisás y coordinamos.'
       ];
+
       const msg = lines.join('\n');
       waText.value = msg;
       btnWa.href = `https://wa.me/?text=${encodeURIComponent(msg)}`;
     }
 
+    // Sincronizar dial de horas/días
+    rngQty.addEventListener('input', () => {
+      inQty.value = rngQty.value.replace('.', ',');
+      update();
+    });
+
+    inQty.addEventListener('input', () => {
+      const v = parseLocaleNum(inQty.value);
+      const max = parseFloat(rngQty.max);
+      const min = parseFloat(rngQty.min);
+      rngQty.value = Math.min(max, Math.max(min, v));
+      update();
+    });
+
+    // Sincronizar dial de tarifa (mínimo $200, paso $10)
+    rngRate.addEventListener('input', () => {
+      inRate.value = rngRate.value;
+      update();
+    });
+
+    inRate.addEventListener('input', () => {
+      const v = parseLocaleNum(inRate.value);
+      const max = parseFloat(rngRate.max);
+      const min = parseFloat(rngRate.min);
+      rngRate.value = Math.min(max, Math.max(min, v));
+      update();
+    });
+
+    // Cambio Horas / Días
     document.querySelectorAll('#unit-toggle .seg-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('#unit-toggle .seg-btn').forEach(b => b.classList.remove('is-active'));
         btn.classList.add('is-active');
         unitMode = btn.dataset.unit;
-        inQty.placeholder = unitMode === 'horas' ? 'Horas' : 'Días';
-        inRate.placeholder = unitMode === 'horas' ? '$U por hora' : '$U por día';
+
+        if (unitMode === 'horas') {
+          document.getElementById('lbl-qty').textContent = 'Tiempo (Horas)';
+          document.getElementById('lbl-rate').textContent = 'Precio por hora ($U)';
+          rngQty.max = '24';
+          rngRate.max = '2000';
+        } else {
+          document.getElementById('lbl-qty').textContent = 'Tiempo (Días)';
+          document.getElementById('lbl-rate').textContent = 'Precio por día ($U)';
+          rngQty.max = '15';
+          rngRate.max = '8000';
+        }
         update();
       });
     });
 
+    // Chips de porcentaje de ganancia
     const marginChips = Array.from(document.querySelectorAll('#margin-chips .chip'));
     marginChips.forEach(chip => {
       chip.addEventListener('click', () => {
@@ -548,14 +759,17 @@
     });
 
     inMargin.addEventListener('input', () => {
-      marginChips.forEach(c => {
-        c.classList.toggle('is-active', c.dataset.pct === inMargin.value.trim());
-      });
+      const clean = inMargin.value.trim().replace(',', '.');
+      marginChips.forEach(c => c.classList.toggle('is-active', c.dataset.pct === clean));
       update();
     });
 
-    [inMat, inQty, inRate, inFreight, inJob].forEach(el => {
+    [inMat, inCons, inFreight, inClient, inJob].forEach(el => {
       el.addEventListener('input', update);
+    });
+
+    [chkMat, chkCons, chkFreight, chkMargin].forEach(chk => {
+      chk.addEventListener('change', update);
     });
 
     document.getElementById('btn-copy').addEventListener('click', async () => {
@@ -576,11 +790,15 @@
     });
 
     document.getElementById('btn-clear').addEventListener('click', () => {
+      inQty.value = '0';
+      rngQty.value = '0.5';
+      inRate.value = '200';
+      rngRate.value = '200';
       inMat.value = '';
-      inQty.value = '';
-      inRate.value = '';
+      inCons.value = '';
       inFreight.value = '';
       inMargin.value = '';
+      inClient.value = '';
       inJob.value = '';
       marginChips.forEach(c => c.classList.remove('is-active'));
       update();
